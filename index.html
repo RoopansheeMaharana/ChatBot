@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MU Cheer-Up Bot 💬</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #DA291C, #000000); /* Red & black gradient */
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .chatbox {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      width: 350px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      padding-right: 10px;
+    }
+
+    .message {
+      margin: 5px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      max-width: 80%;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 0.4s forwards;
+    }
+
+    .user {
+      background: #DA291C;  /* MU Red */
+      color: white;
+      align-self: flex-end;
+    }
+
+    .bot {
+      background: #FFFFFF; /* White for bot */
+      color: #000000;
+      align-self: flex-start;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .typing {
+      display: inline-block;
+      margin: 5px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #f1f1f1;
+      color: #333;
+      align-self: flex-start;
+    }
+
+    .dot {
+      height: 8px;
+      width: 8px;
+      background-color: #999;
+      border-radius: 50%;
+      display: inline-block;
+      margin: 0 2px;
+      animation: blink 1.2s infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0; }
+      40% { opacity: 1; }
+    }
+
+    .input-area {
+      display: flex;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    button {
+      margin-left: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 12px;
+      background: #DA291C;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    .emoji {
+      position: absolute;
+      font-size: 1.5em;
+      animation: floatUp 3s linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="chatbox">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input id="userInput" type="text" placeholder="Say something..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim().toLowerCase();
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      // Typing animation
+      const typingDiv = document.createElement("div");
+      typingDiv.classList.add("typing");
+      typingDiv.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+      document.getElementById("messages").appendChild(typingDiv);
+      scrollToBottom();
+
+      // Bot reply logic (Manchester United theme)
+      let reply = "";
+
+      if (text.includes("hi") || text.includes("hello") || text.includes("hii")) {
+        reply = "Hii my Red Devil ❤️⚽ How’s my champ doing today?";
+      } else if (text.includes("sad") || text.includes("upset")) {
+        reply = "Cheer up! Even MU has tough matches, but we never give up 💪⚽";
+      } else if (text.includes("lost") || text.includes("match")) {
+        reply = "Even if Manchester United lost today, you still win my heart ❤️🏆";
+      } else if (text.includes("happy")) {
+        reply = "Yay! Seeing you happy is better than any MU goal today 😍⚽";
+      } else if (text.includes("love")) {
+        reply = "I love you more than MU loves scoring goals ❤️⚽";
+      } else {
+        reply = "Hmm 🤔 interesting... but remember, you’re my Red Devil 💕🏆";
+      }
+
+      // Show reply after delay
+      setTimeout(() => {
+        typingDiv.remove();
+        addMessage(reply, "bot");
+
+        // Create floating emojis for positive messages
+        if (reply.includes("❤️") || reply.includes("⚽") || reply.includes("🏆")) {
+          createEmojis();
+        }
+      }, 1500);
+    }
+
+    function addMessage(text, sender) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.classList.add("message", sender);
+      div.textContent = text;
+      messages.appendChild(div);
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      const messages = document.getElementById("messages");
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    // Floating emojis ⚽🏆❤️
+    function createEmojis() {
+      const symbols = ["⚽", "🏆", "❤️"];
+      for (let i = 0; i < 5; i++) {
+        const emoji = document.createElement("div");
+        emoji.classList.add("emoji");
+        emoji.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+        emoji.style.left = Math.random() * 80 + "vw";
+        emoji.style.top = "60vh";
+        document.body.appendChild(emoji);
+        setTimeout(() => emoji.remove(), 3000);
+      }
+    }
+
+    // Optional: Starter greeting when page loads
+    window.onload = () => {
+      setTimeout(() => {
+        addMessage("Welcome Red Devil! ⚽❤️ Say hi to start the fun!", "bot");
+      }, 1000);
+    }
+
+  </script>
+</body>
+</html>
